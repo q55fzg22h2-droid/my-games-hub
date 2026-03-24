@@ -1,25 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portal Games</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Lab Report - Unit 4</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <nav>
+        <h1>Project<span>Archive</span></h1>
+        <div class="nav-controls">
+            <button id="random-btn">Reference</button>
+            <input type="text" id="searchBar" placeholder="Search resources...">
+        </div>
+    </nav>
 
-<header>
-<h1>Unblocked Hub</h1>
-</header>
+    <div id="last-played-container"></div>
+    <main id="game-grid"></main>
 
-<main id="game-container">
-</main>
+    <div id="modal" class="modal hidden">
+        <div class="modal-controls">
+            <button id="back-btn">← Exit</button>
+            <h2 id="current-game-title"></h2>
+            <button id="full-btn">Focus Mode</button>
+        </div>
+        <iframe id="game-frame" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
 
-<div id="game-modal" class="hidden">
-<button id="close-btn">Close Game</button>
-<iframe id="game-frame" src="" frameborder="0" allowfullscreen></iframe>
-</div>
-
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
