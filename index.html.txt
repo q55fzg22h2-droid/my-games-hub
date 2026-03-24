@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>Unblocked Hub</h1>
+</header>
+
+<main id="game-container">
+</main>
+
+<div id="game-modal" class="hidden">
+<button id="close-btn">Close Game</button>
+<iframe id="game-frame" src="" frameborder="0" allowfullscreen></iframe>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

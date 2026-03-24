@@ -1,0 +1,36 @@
+const gameContainer = document.getElementById('game-container');
+const modal = document.getElementById('game-modal');
+const frame = document.getElementById('game-frame');
+const closeBtn = document.getElementById('close-btn');
+
+// 1. Fetch the game data
+fetch('games.json')
+.then(response => response.json())
+.then(data => {
+data.forEach(game => {
+createGameCard(game);
+});
+});
+
+// 2. Create the HTML for each game
+function createGameCard(game) {
+const card = document.createElement('div');
+card.className = 'game-card';
+card.innerHTML = `
+<img src="${game.thumbnail}" alt="${game.title}">
+<h3>${game.title}</h3>
+`;
+
+card.onclick = () => {
+frame.src = game.url;
+modal.classList.remove('hidden');
+};
+
+gameContainer.appendChild(card);
+}
+
+// 3. Close functionality
+closeBtn.onclick = () => {
+modal.classList.add('hidden');
+frame.src = ""; // Stops the game audio/logic when closed
+};
