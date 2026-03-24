@@ -1,36 +1,103 @@
-const gameContainer = document.getElementById('game-container');
-const modal = document.getElementById('game-modal');
+let allGames = [];
+let favorites = JSON.parse(localStorage.getItem('gameFavs')) || [];
+let lastPlayed = JSON.parse(localStorage.getItem('lastPlayed')) || null;
+
+const grid = document.getElementById('game-grid');
+const lastPlayedBox = document.getElementById('last-played-container');
+const modal = document.getElementById('modal');
 const frame = document.getElementById('game-frame');
-const closeBtn = document.getElementById('close-btn');
+const search = document.getElementById('searchBar');
 
-// 1. Fetch the game data
-fetch('games.json')
-.then(response => response.json())
-.then(data => {
-data.forEach(game => {
-createGameCard(game);
-});
-});
-
-// 2. Create the HTML for each game
-function createGameCard(game) {
-const card = document.createElement('div');
-card.className = 'game-card';
-card.innerHTML = `
-<img src="${game.thumbnail}" alt="${game.title}">
-<h3>${game.title}</h3>
-`;
-
-card.onclick = () => {
-frame.src = game.url;
-modal.classList.remove('hidden');
-};
-
-gameContainer.appendChild(card);
+async function init() {
+    const res = await fetch('games.json');
+    allGames = await res.json();
+    render();
 }
 
-// 3. Close functionality
-closeBtn.onclick = () => {
-modal.classList.add('hidden');
-frame.src = ""; // Stops the game audio/logic when closed
+function render(filterTerm = "") {
+    grid.innerHTML = '';
+    renderLastPlayed();
+
+    const filtered = allGames.filter(g => g.title.toLowerCase().includes(filterTerm.toLowerCase()));
+
+    // This part adds the "Saved Modules" (Favorites) section
+    if (!filterTerm && favorites.length > 0) {
+        appendSection("Saved Modules", allGames.filter(g => favorites.includes(g.title)));
+    }
+
+    appendSection(filterTerm ? "Filtered Results" : "Core Resources", filtered);
+}
+
+function renderLastPlayed() {
+    if (!lastPlayedBox) return;
+    lastPlayedBox.innerHTML = '';
+    if (!lastPlayed) return;
+
+    const banner = document.createElement('div');
+    banner.className = 'continue-banner';
+    banner.innerHTML = `<span>Resume Reference: <strong>${lastPlayed.title}</strong></span> <button>Open</button>`;
+    banner.onclick = () => openGame(lastPlayed);
+    lastPlayedBox.appendChild(banner);
+}
+
+function appendSection(title, games) {
+    if (games.length === 0) return;
+    const h2 = document.createElement('h2');
+    h2.className = 'section-title';
+    h2.innerText = title;
+    grid.appendChild(h2);
+
+    games.forEach(game => {
+        const isFav = favorites.includes(game.title);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <button class="fav-btn ${isFav ? 'active' : ''}">${isFav ? '★' : '☆'}</button>
+            <img src="${game.thumbnail}">
+            <h3>${game.title}</h3>
+        `;
+        
+        card.querySelector('.fav-btn').onclick = (e) => {
+            e.stopPropagation();
+            toggleFav(game.title);
+        };
+        
+        card.onclick = () => openGame(game);
+        grid.appendChild(card);
+    });
+}
+
+function openGame(game) {
+    document.getElementById('current-game-title').innerText = game.title;
+    frame.src = game.url;
+    modal.classList.remove('hidden');
+    
+    lastPlayed = game;
+    localStorage.setItem('lastPlayed', JSON.stringify(game));
+    renderLastPlayed();
+}
+
+function toggleFav(title) {
+    favorites = favorites.includes(title) ? favorites.filter(t => t !== title) : [...favorites, title];
+    localStorage.setItem('gameFavs', JSON.stringify(favorites));
+    render(search.value);
+}
+
+// Event Listeners
+if(search) search.oninput = (e) => render(e.target.value);
+
+document.getElementById('random-btn').onclick = () => {
+    const randomGame = allGames[Math.floor(Math.random() * allGames.length)];
+    if (randomGame) openGame(randomGame);
 };
+
+document.getElementById('back-btn').onclick = () => {
+    modal.classList.add('hidden');
+    frame.src = "";
+};
+
+document.getElementById('full-btn').onclick = () => {
+    if (frame.requestFullscreen) frame.requestFullscreen();
+};
+
+init();
